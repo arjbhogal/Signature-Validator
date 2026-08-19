@@ -1,36 +1,101 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# notarity — Signature Validator (prototype)
 
-## Getting Started
+A product-engineering click dummy: upload a signed PDF, watch it run through a
+set of trust checks, read the result, inspect every embedded signature, see the
+notary and the notarity provenance, and share the validation result with
+someone else.
 
-First, run the development server:
+**This is a mock.** No PDF is parsed, no cryptography is performed, and no
+registry, trusted-list or notarity API is contacted. Every result comes from one
+deterministic fixture.
+
+## Run it
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Demo path
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+1. Drop any PDF (or click the upload area and pick one).
+2. A ~1.8 s sequence runs through five trust checks.
+3. The result page shows the overall verdict, document details, four
+   signatures/seals, notary verification, notarity provenance and an audit trail.
+4. Click **Share** (or the avatar stack) to invite someone, copy the share link
+   and see who has already viewed the result.
+5. **Validate another document** returns to the upload state.
 
-## Learn More
+### Alternative states
 
-To learn more about Next.js, take a look at the following resources:
+| State | How to reach it |
+| --- | --- |
+| Unsupported file | Upload anything that is not a PDF |
+| File too large | Upload a PDF over 20 MB |
+| Failed validation | Upload a PDF whose file name contains `fail`, `invalid` or `tampered` |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Stack
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Built on the existing Next.js App Router template.
 
-## Deploy on Vercel
+- **Next.js 16** (App Router) + **React 19** + **TypeScript**
+- **Tailwind CSS v4** — design tokens live in `app/globals.css`
+- **shadcn/ui** components on Radix primitives (`components/ui/`)
+- **lucide-react** icons
+- **GSAP** + `@gsap/react` (`useGSAP`) for micro-interactions
+- **sonner** for toasts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Structure
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```text
+app/
+  globals.css                  design tokens (colour, radius, motion)
+  layout.tsx                   fonts, metadata, toaster
+  page.tsx                     mounts the validator
+
+components/
+  ui/                          shadcn primitives
+  signature-validator/
+    SignatureValidator.tsx     state machine + layout
+    ValidatorHeader.tsx        wordmark, how-it-works, avatars, share
+    UploadPanel.tsx            hero + drag & drop
+    ValidationProgress.tsx     simulated check sequence
+    ResultHeader.tsx           file title + reset
+    ValidationSummary.tsx      overall verdict + trust indicators
+    DocumentDetails.tsx        file properties + hash
+    SignatureList.tsx          section wrapper
+    SignatureCard.tsx          one signature/seal accordion row
+    SignatureLevelInfo.tsx     eIDAS level explainer popover
+    NotaryVerification.tsx     registry check + registry dialog
+    NotarityProvenance.tsx     notarized-on-notarity card
+    AuditTrail.tsx             session timeline
+    CollaboratorAvatars.tsx    overlapping avatar stack
+    ShareValidationDialog.tsx  invite, access list, share link
+    ValidationFailed.tsx       unverified outcome
+    NotarityLogo.tsx           placeholder wordmark
+    HowItWorksDialog.tsx       what the validator checks
+
+data/mockValidation.ts         the single fixture
+types/validation.ts            domain types
+lib/                           cn(), gsap setup, copy hook
+```
+
+All mock values — including the notary, who is referenced by both the notary
+verification section and the audit trail — live in `data/mockValidation.ts`.
+
+## Notes
+
+- **Design**: light, high-contrast legal-tech surface. Deep indigo is the brand
+  accent; green is reserved for verified states, amber for the unverified
+  outcome. Cards use subtle borders and medium radii.
+- **Accessibility**: real buttons throughout, keyboard-accessible upload,
+  visible focus rings, status conveyed in text as well as colour, Radix
+  dialog/accordion/popover primitives, and `aria-live` announcements for
+  validation progress and completion.
+- **Motion**: every GSAP timeline is built inside `useGSAP()` so it is reverted
+  on unmount, and every component checks `prefers-reduced-motion` before
+  animating.
+- **Information architecture** takes cues from the RTR signature check service;
+  the visual design does not.
