@@ -1,10 +1,16 @@
 "use client";
 
 import { useRef } from "react";
-import { FileSignature, Landmark, ShieldCheck } from "lucide-react";
+import {
+  ChevronRight,
+  FileSignature,
+  Landmark,
+  ShieldCheck,
+} from "lucide-react";
 
 import { Card } from "@/components/ui/card";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
+import { scrollToSection } from "@/lib/scroll-to-section";
 import { cn } from "@/lib/utils";
 import type { TrustIndicator } from "@/types/validation";
 
@@ -13,6 +19,13 @@ const INDICATOR_ICONS = {
   notary: Landmark,
   notarity: ShieldCheck,
 } as const;
+
+/** Result section each indicator jumps to. */
+const INDICATOR_TARGETS: Record<string, { id: string; label: string }> = {
+  signatures: { id: "signatures-section", label: "Digital signatures" },
+  notary: { id: "notary-section", label: "Notary verification" },
+  notarity: { id: "provenance-section", label: "Provenance" },
+};
 
 const TONE_STYLES: Record<TrustIndicator["tone"], string> = {
   success: "bg-success-soft text-success",
@@ -80,6 +93,8 @@ export function ValidationSummary({
           duration: 0.38,
           stagger: 0.08,
           ease: "power3.out",
+          // Released so the hover lift is not blocked by an inline transform.
+          clearProps: "transform",
         },
         0.24
       );
@@ -129,11 +144,16 @@ export function ValidationSummary({
               INDICATOR_ICONS[indicator.id as keyof typeof INDICATOR_ICONS] ??
               ShieldCheck;
 
+            const target = INDICATOR_TARGETS[indicator.id];
+
             return (
-              <div
+              <button
                 key={indicator.id}
+                type="button"
                 data-indicator-reveal
-                className="flex items-center gap-3 bg-card px-5 py-4 sm:px-6 sm:py-5"
+                onClick={() => target && scrollToSection(target.id)}
+                aria-label={`${indicator.label}: ${indicator.value}. Go to ${target?.label ?? indicator.label}.`}
+                className="group flex cursor-pointer items-center gap-3 bg-card px-5 py-4 text-left transition-[background-color,transform] duration-200 hover:-translate-y-px hover:bg-accent/70 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6 sm:py-5"
               >
                 <span
                   className={cn(
@@ -151,7 +171,11 @@ export function ValidationSummary({
                     {indicator.value}
                   </p>
                 </div>
-              </div>
+                <ChevronRight
+                  aria-hidden
+                  className="ml-auto size-4 shrink-0 text-muted-foreground/50 transition-[transform,color] duration-200 group-hover:translate-x-0.5 group-hover:text-muted-foreground"
+                />
+              </button>
             );
           })}
         </div>

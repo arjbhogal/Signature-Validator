@@ -11,6 +11,7 @@ import {
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import type { Collaborator, ValidatorState } from "@/types/validation";
 import { DocumentDetails } from "./DocumentDetails";
+import { DocumentViewerDialog } from "./DocumentViewerDialog";
 import { NotaryVerification } from "./NotaryVerification";
 import { NotarityProvenance } from "./NotarityProvenance";
 import { ResultHeader } from "./ResultHeader";
@@ -167,6 +168,7 @@ export function SignatureValidator() {
 
 function ValidationResult({ onReset }: { onReset: () => void }) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [viewerOpen, setViewerOpen] = useState(false);
   const validation = mockValidation;
   const notarySignature = validation.signatures.find(
     (signature) => signature.notaryId === validation.notary.id
@@ -192,7 +194,11 @@ function ValidationResult({ onReset }: { onReset: () => void }) {
         Validation complete. {validation.headline}. {validation.summary}
       </p>
 
-      <ResultHeader document={validation.document} onReset={onReset} />
+      <ResultHeader
+        document={validation.document}
+        onReset={onReset}
+        onOpenViewer={() => setViewerOpen(true)}
+      />
 
       <ValidationSummary
         headline={validation.headline}
@@ -212,6 +218,12 @@ function ValidationResult({ onReset }: { onReset: () => void }) {
       <NotarityProvenance
         provenance={validation.provenance}
         auditTrail={validation.auditTrail}
+      />
+
+      <DocumentViewerDialog
+        document={validation.document}
+        open={viewerOpen}
+        onOpenChange={setViewerOpen}
       />
     </div>
   );

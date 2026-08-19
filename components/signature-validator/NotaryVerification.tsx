@@ -9,6 +9,12 @@ import {
   Landmark,
 } from "lucide-react";
 
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -44,7 +50,7 @@ export function NotaryVerification({
   ];
 
   return (
-    <section aria-labelledby="notary-heading">
+    <section id="notary-section" aria-labelledby="notary-heading">
       <SectionHeading
         id="notary-heading"
         title="Notary verification"
@@ -70,36 +76,55 @@ export function NotaryVerification({
               {notary.role} · {notary.location}
             </p>
 
-            <dl className="mt-5 grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-              {registryFields.map((field) => (
-                <div key={field.label} className="min-w-0">
-                  <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-                    {field.label}
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-foreground">
-                    {field.status ? (
-                      <Badge
-                        variant={notary.registryStatusOk ? "success" : "warning"}
-                      >
-                        {field.value}
-                      </Badge>
-                    ) : (
-                      field.value
-                    )}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            <Accordion type="single" collapsible className="mt-5">
+              <AccordionItem value="registry" className="border-b-0">
+                <AccordionTrigger>
+                  <span className="flex min-w-0 flex-1 flex-col text-left">
+                    <span className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                      Registry entry
+                    </span>
+                    <span className="mt-1 truncate text-[13px] text-muted-foreground">
+                      {notary.registryName} · {notary.registryStatus}
+                    </span>
+                  </span>
+                </AccordionTrigger>
 
-            <Button
-              type="button"
-              variant="link"
-              className="mt-4 h-auto px-0"
-              onClick={() => setRegistryOpen(true)}
-            >
-              View registry details
-              <ExternalLink aria-hidden />
-            </Button>
+                <AccordionContent className="pt-5 pb-0">
+                  <dl className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
+                    {registryFields.map((field) => (
+                      <div key={field.label} className="min-w-0">
+                        <dt className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                          {field.label}
+                        </dt>
+                        <dd className="mt-1 text-sm font-medium text-foreground">
+                          {field.status ? (
+                            <Badge
+                              variant={
+                                notary.registryStatusOk ? "success" : "warning"
+                              }
+                            >
+                              {field.value}
+                            </Badge>
+                          ) : (
+                            field.value
+                          )}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="mt-4 h-auto px-0"
+                    onClick={() => setRegistryOpen(true)}
+                  >
+                    View registry details
+                    <ExternalLink aria-hidden />
+                  </Button>
+                </AccordionContent>
+              </AccordionItem>
+            </Accordion>
           </div>
         </div>
 

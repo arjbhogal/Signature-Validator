@@ -36,7 +36,11 @@ export function SignatureList({
   const signatureCount = signatures.length - sealCount;
 
   return (
-    <section ref={rootRef} aria-labelledby="signatures-heading">
+    <section
+      ref={rootRef}
+      id="signatures-section"
+      aria-labelledby="signatures-heading"
+    >
       <SectionHeading
         id="signatures-heading"
         title="Digital signatures"

@@ -24,9 +24,13 @@ Then open <http://localhost:3000>.
 2. A ~1.8 s sequence runs through five trust checks.
 3. The result page shows the overall verdict, document details, four
    signatures/seals, notary verification, notarity provenance and an audit trail.
-4. Click **Share** (or the avatar stack) to invite someone, copy the share link
+4. Click any of the three trust indicators in the summary card to jump to the
+   matching section — the destination flashes briefly.
+5. Click **View document** or the filename to open the PDF preview, with
+   download and open-in-new-tab actions.
+6. Click **Share** (or the avatar stack) to invite someone, copy the share link
    and see who has already viewed the result.
-5. **Validate another document** returns to the upload state.
+7. **Validate another document** returns to the upload state.
 
 ### Alternative states
 
@@ -65,6 +69,7 @@ components/
     ResultHeader.tsx           file title + reset
     ValidationSummary.tsx      overall verdict + trust indicators
     DocumentDetails.tsx        file properties + hash
+    DocumentViewerDialog.tsx   large PDF preview
     SignatureList.tsx          section wrapper
     SignatureCard.tsx          one signature/seal accordion row
     SignatureLevelInfo.tsx     eIDAS level explainer popover
@@ -77,9 +82,11 @@ components/
     NotarityLogo.tsx           placeholder wordmark
     HowItWorksDialog.tsx       what the validator checks
 
+public/PoA_signed_sample.pdf   specimen PDF shown in the viewer
+
 data/mockValidation.ts         the single fixture
 types/validation.ts            domain types
-lib/                           cn(), gsap setup, copy hook
+lib/                           cn(), gsap setup, copy hook, section scrolling
 ```
 
 All mock values — including the notary, who is referenced by both the notary

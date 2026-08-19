@@ -303,3 +303,9 @@ export const EIDAS_REFERENCE_URL =
   "https://ec.europa.eu/digital-building-blocks/sites/spaces/DIGITAL/pages/467109069/What+is+eSignature";
 
 export const MAX_UPLOAD_BYTES = 20 * 1024 * 1024;
+
+/**
+ * Specimen PDF served from `public/`, shown in the document viewer.
+ * If the asset is missing the viewer falls back to a mocked preview state.
+ */
+export const SAMPLE_DOCUMENT_PATH = "/PoA_signed_sample.pdf";

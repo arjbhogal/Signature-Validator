@@ -115,6 +115,39 @@
   }
 }
 
+/* Destination flash after a trust indicator scrolls the user to a section.
+   Drawn on an overlay so nothing in the layout shifts. */
+[data-section-highlight] {
+  position: relative;
+}
+
+[data-section-highlight]::after {
+  content: "";
+  position: absolute;
+  inset: -12px -14px;
+  border-radius: 16px;
+  pointer-events: none;
+  box-shadow:
+    0 0 0 2px color-mix(in oklab, var(--brand) 34%, transparent),
+    0 0 0 8px color-mix(in oklab, var(--brand) 8%, transparent);
+  animation: section-highlight 1.5s ease-out forwards;
+}
+
+@keyframes section-highlight {
+  0% {
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  62% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 /* Respect the user's motion preference everywhere, including GSAP tweens
    (the components also check the media query before building timelines). */
 @media (prefers-reduced-motion: reduce) {
@@ -125,5 +158,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Keep the section flash visible as a steady outline instead of animating. */
+  [data-section-highlight]::after {
+    animation: none !important;
+    opacity: 1;
   }
 }

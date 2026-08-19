@@ -8,9 +8,11 @@ import type { DocumentSummary } from "@/types/validation";
 export function ResultHeader({
   document,
   onReset,
+  onOpenViewer,
 }: {
   document: DocumentSummary;
   onReset: () => void;
+  onOpenViewer: () => void;
 }) {
   return (
     <div
@@ -23,7 +25,14 @@ export function ResultHeader({
         </span>
         <div className="min-w-0">
           <h1 className="truncate text-lg font-semibold tracking-[-0.015em] text-foreground sm:text-xl">
-            {document.fileName}
+            {/* The filename opens the same viewer as the button beside it. */}
+            <button
+              type="button"
+              onClick={onOpenViewer}
+              className="cursor-pointer rounded-sm underline-offset-4 transition-colors hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+            >
+              {document.fileName}
+            </button>
           </h1>
           <p className="mt-0.5 truncate text-sm text-muted-foreground">
             {document.fileType} · {document.sizeLabel} · {document.pages} pages
@@ -31,16 +40,16 @@ export function ResultHeader({
         </div>
       </div>
 
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={onReset}
-        className="self-start sm:self-auto"
-      >
-        <RotateCcw aria-hidden />
-        Validate another document
-      </Button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={onOpenViewer}>
+          <FileText aria-hidden />
+          View document
+        </Button>
+        <Button type="button" variant="outline" size="sm" onClick={onReset}>
+          <RotateCcw aria-hidden />
+          Validate another document
+        </Button>
+      </div>
     </div>
   );
 }

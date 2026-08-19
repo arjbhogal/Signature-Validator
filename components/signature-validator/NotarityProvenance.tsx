@@ -46,7 +46,11 @@ export function NotarityProvenance({
   ];
 
   return (
-    <section ref={rootRef} aria-labelledby="provenance-heading">
+    <section
+      ref={rootRef}
+      id="provenance-section"
+      aria-labelledby="provenance-heading"
+    >
       <SectionHeading
         id="provenance-heading"
         title="Provenance"
