@@ -8,6 +8,7 @@ import {
   mockCollaborators,
   mockValidation,
 } from "@/data/mockValidation";
+import { withInvitedCollaborator } from "@/lib/collaborators";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import type { Collaborator, ValidatorState } from "@/types/validation";
 import { DocumentDetails } from "./DocumentDetails";
@@ -28,13 +29,6 @@ import { ValidatorHeader } from "./ValidatorHeader";
  * resolves to the unverified outcome instead of the happy path.
  */
 const FAILURE_HINT = /fail|invalid|tamper/i;
-
-const AVATAR_TONES = [
-  "bg-brand-soft text-brand",
-  "bg-violet-soft text-violet",
-  "bg-success-soft text-success",
-  "bg-warning-soft text-warning",
-];
 
 export function SignatureValidator() {
   const [state, setState] = useState<ValidatorState>("idle");
@@ -79,37 +73,11 @@ export function SignatureValidator() {
   }, []);
 
   const handleInvite = useCallback((email: string) => {
-    const localPart = email.split("@")[0] ?? email;
-    const name = localPart
-      .split(/[._-]+/)
-      .filter(Boolean)
-      .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-      .join(" ");
-    const initials = name
-      .split(" ")
-      .map((part) => part.charAt(0))
-      .join("")
-      .slice(0, 2)
-      .toUpperCase();
-
-    const person: Collaborator = {
-      id: `col-${email.toLowerCase()}`,
-      name: name || email,
-      email,
-      initials: initials || email.slice(0, 2).toUpperCase(),
-      status: "invited",
-      statusLabel: "Invited · Not viewed yet",
-      tone: AVATAR_TONES[0],
-    };
-
     setCollaborators((current) => {
-      // Newly invited people sit right after the owner so they are visible in
-      // the (max 3) avatar stack and can animate in.
-      const [owner, ...rest] = current;
-      person.tone = AVATAR_TONES[current.length % AVATAR_TONES.length];
-      return [owner, person, ...rest];
+      const { collaborators, person } = withInvitedCollaborator(current, email);
+      setHighlightId(person.id);
+      return collaborators;
     });
-    setHighlightId(person.id);
   }, []);
 
   const hasResult = state === "validated";

@@ -1,9 +1,18 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Lock, TriangleAlert, UploadCloud } from "lucide-react";
+import {
+  ArrowRight,
+  FileText,
+  Lock,
+  Route,
+  TriangleAlert,
+  UploadCloud,
+} from "lucide-react";
+import Link from "next/link";
 
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { gsap, prefersReducedMotion, useGSAP } from "@/lib/gsap";
 import { cn } from "@/lib/utils";
 
@@ -62,6 +71,31 @@ export function UploadPanel({
 
   return (
     <div ref={rootRef} className="mx-auto w-full max-w-2xl">
+      {/* Entry point to the write-up of how this prototype was built. The
+          third column only exists from `sm` up; below it the button wraps
+          underneath the copy. */}
+      <Alert
+        data-upload-reveal
+        className="mb-8 border-brand-border bg-brand-soft/60 sm:grid-cols-[auto_1fr_auto]"
+      >
+        <Route className="!text-brand" aria-hidden />
+        <AlertTitle>Curious how this was built?</AlertTitle>
+        <AlertDescription>
+          A short write-up of my process: the stack I picked, what blocked me,
+          and what I&rsquo;d build next.
+        </AlertDescription>
+        <Button
+          asChild
+          size="sm"
+          className="col-start-2 mt-2.5 w-fit sm:col-start-3 sm:row-span-2 sm:row-start-1 sm:mt-0 sm:self-center"
+        >
+          <Link href="/process">
+            Read the write-up
+            <ArrowRight aria-hidden />
+          </Link>
+        </Button>
+      </Alert>
+
       <div className="text-center" data-upload-reveal>
         <span className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-xs font-medium text-muted-foreground">
           <FileText className="size-3.5 text-brand" aria-hidden />
