@@ -51,7 +51,7 @@ export function DocumentViewerDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        className="flex h-[88vh] max-h-none w-[92vw] max-w-none flex-col overflow-hidden p-0 sm:w-[90vw] lg:max-w-[1240px]"
+        className="flex h-[88dvh] max-h-none w-[calc(100vw-1.5rem)] max-w-none flex-col overflow-hidden p-0 sm:w-[90vw] lg:max-w-[1240px]"
       >
         <DialogTitle className="sr-only">
           {summary.fileName} preview

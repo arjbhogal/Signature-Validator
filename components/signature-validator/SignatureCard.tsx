@@ -26,7 +26,6 @@ const KIND_TONES: Record<SignatureKind, string> = {
 
 export function SignatureCard({ signature }: { signature: DigitalSignature }) {
   const Icon = KIND_ICONS[signature.kind];
-  const isValid = signature.status === "valid";
 
   const signatureFields = [
     { label: "Signer", value: signature.signerName },
@@ -76,9 +75,10 @@ export function SignatureCard({ signature }: { signature: DigitalSignature }) {
                 Notary detected
               </Badge>
             )}
+            <StatusBadge signature={signature} className="ml-auto sm:hidden" />
           </span>
 
-          <span className="truncate text-[15px] font-semibold text-foreground">
+          <span className="break-words text-[15px] font-semibold text-foreground sm:truncate">
             {signature.signerName}
           </span>
 
@@ -92,11 +92,8 @@ export function SignatureCard({ signature }: { signature: DigitalSignature }) {
           </span>
         </span>
 
-        <span className="ml-auto flex shrink-0 items-center self-center">
-          <Badge variant={isValid ? "success" : "destructive"}>
-            {isValid && <Check aria-hidden />}
-            {signature.statusLabel}
-          </Badge>
+        <span className="ml-auto hidden shrink-0 items-center self-center sm:flex">
+          <StatusBadge signature={signature} />
         </span>
       </AccordionTrigger>
 
@@ -111,6 +108,28 @@ export function SignatureCard({ signature }: { signature: DigitalSignature }) {
         </div>
       </AccordionContent>
     </AccordionItem>
+  );
+}
+
+/**
+ * Rendered twice with complementary breakpoints: inline with the eyebrow label
+ * on mobile, where the signer name needs the full column width, and in its own
+ * right-hand column from `sm` up.
+ */
+function StatusBadge({
+  signature,
+  className,
+}: {
+  signature: DigitalSignature;
+  className?: string;
+}) {
+  const isValid = signature.status === "valid";
+
+  return (
+    <Badge variant={isValid ? "success" : "destructive"} className={className}>
+      {isValid && <Check aria-hidden />}
+      {signature.statusLabel}
+    </Badge>
   );
 }
 
